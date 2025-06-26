@@ -1,14 +1,19 @@
 from Questioning.Answer import Answer
 from Questioning.Question import Question
-from Collector import CollectorEngine
-from experta import KnowledgeEngine, MATCH, NOT, AS, TEST, Rule, DefFacts, L
+from Collector import Collector
+from experta import KnowledgeEngine, MATCH, NOT, AS, Rule, DefFacts, L
 
 
 class QuestionEngine(KnowledgeEngine):
-
-    def __init__(self, collector: CollectorEngine):
+    
+    def __init__(self, question: Question):
         super().__init__()
-        self.collector = collector
+        self._question = question
+        self._collector:Collector = Collector()
+    
+    @DefFacts()
+    def init(self):
+        yield self._question
 
     @Rule(
         Question(id=MATCH.id, text=MATCH.text, key=MATCH.key),
@@ -25,12 +30,10 @@ class QuestionEngine(KnowledgeEngine):
     )
     def validate(self, question, answer, value):
         def validated(self: QuestionEngine, question, answer):
-            self.collector.addData(question["text"], answer["value"])
+            self._collector.append(question["key"], answer["value"])
             self.retract(question)
-            self.retract(answer)
 
         def invalidated(self, question, answer):
-            self.retract(answer)
             self.modify(question)
 
         actions = {True: validated, False: invalidated}
@@ -38,15 +41,8 @@ class QuestionEngine(KnowledgeEngine):
         validation_res = question.get("validator").checker(value)
 
         actions[validation_res](self, question, answer)
-
-    # @Rule(
-    #     AS.answer << Answer(key=MATCH.key, value=MATCH.value),
-    #     AS.collector << AnswersCollector(),
-    #     TEST(lambda collector, key: not hasattr(collector, key)),
-    #     salience=0,
-    # )
-    # def collect(self, answer, collector, key, value):
-
-    #     self.modify(collector, **{key: value})
-    #     self.retract(answer)
-    #     self.get_collected_answers()
+        
+        self.retract(answer)
+        
+    def get_collector(self):
+        return self._collector

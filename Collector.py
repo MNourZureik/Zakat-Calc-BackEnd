@@ -1,17 +1,21 @@
-from experta import Fact, Field
-
 # store answers of the Questions
-class Collector():
-    _data = {}
-    def __init__(self , _data):
-        self._data = _data
+# In general: a class to communicate between layers
+class Collector:
+    def __init__(self):
+        self._data = {}
 
     
-    def setData(self , data :dict):
+    def set_data(self , data :dict):
         self._data = data
     
-    def getData(self):
+    def get_data(self):
         return self._data
     
-    def addData(self , key , value):
+    def append(self , key , value):
         self._data[key] = value
+        
+    def get(self, key):
+        return self._data.get(key)
+    
+    def key_exists(self, key):
+        return key in self._data
