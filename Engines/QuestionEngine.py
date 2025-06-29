@@ -1,6 +1,10 @@
-from Questioning.Answer import Answer
-from Questioning.Question import Question
-from Collector import Collector
+import collections
+import collections.abc
+
+collections.Mapping = collections.abc.Mapping
+from Models.Facts.Answer import Answer
+from Models.Facts.Question import Question
+from Models.Collector import Collector
 from experta import KnowledgeEngine, MATCH, NOT, AS, Rule, DefFacts, L
 
 
@@ -26,7 +30,6 @@ class QuestionEngine(KnowledgeEngine):
     @Rule(
         AS.question << Question(id=MATCH.id),
         AS.answer << Answer(question_id=MATCH.id, value=MATCH.value),
-        salience=1,
     )
     def validate(self, question, answer, value):
         def validated(self: QuestionEngine, question, answer):
