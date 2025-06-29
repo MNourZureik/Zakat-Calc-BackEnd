@@ -1,5 +1,10 @@
+import collections
+import collections.abc
+
+collections.Mapping = collections.abc.Mapping
+
 from experta import Fact, Field
-from Questioning.Validator import Validator
+from Models.Validator import Validator
 
 
 class Question(Fact):
